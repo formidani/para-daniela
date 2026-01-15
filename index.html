@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Daniela ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        #typing-text {
+            font-size: 2.5rem;
+            text-align: center;
+            border-right: 3px solid #ff4d6d;
+            white-space: pre-wrap;
+            animation: blink 0.7s infinite;
+            z-index: 10;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.9);
+            padding: 20px;
+            pointer-events: none; /* Para que no interfiera con los clics */
+        }
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        .heart-particle {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 5;
+            user-select: none;
+        }
+
+        #instruction {
+            position: absolute;
+            bottom: 40px;
+            font-size: 1.2rem;
+            color: #ff4d6d;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="instruction">Haz clic aquí mi Dani ❤️</div>
+
+    <audio id="musica-amor" loop>
+      <source src="https://files.catbox.moe/fmo5bg.wav">
+    </audio>
+
+    <h1 id="typing-text"></h1>
+
+    <script>
+        const text = "Daniela, amor, no es solo que te amo: te amo con todo lo que soy. Eres mi calma, mi fuerza y mi hogar; el principio y el final de cada día. A tu lado quiero ser mejor y construir la eternidad. Te amo, mi Daniela.. ";
+        const typingElement = document.getElementById('typing-text');
+        const musica = document.getElementById('musica-amor');
+        let index = 0;
+        let started = false;
+
+        function startTyping() {
+            if (index < text.length) {
+                typingElement.innerHTML += text.charAt(index);
+                index++;
+                setTimeout(startTyping, 100);
+            }
+        }
+
+        // Función para crear la explosión
+        function createHeartFirework(x, y) {
+            const count = 30; // Cantidad de corazones por explosión
+            
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-particle');
+                heart.innerHTML = '❤';
+                document.body.appendChild(heart);
+
+                // Ángulo para formar un corazón matemático (Ecuación paramétrica)
+                const angle = (i / count) * Math.PI * 2;
+                
+                // Ecuación del corazón:
+                // x = 16 * sin^3(t)
+                // y = 13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t)
+                const targetX = 16 * Math.pow(Math.sin(angle), 3);
+                const targetY = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+
+                const speed = Math.random() * 5 + 5; // Velocidad de expansión
+                
+                // Posición inicial
+                heart.style.left = x + 'px';
+                heart.style.top = y + 'px';
+
+                // Animación con GSAP o Web Animations API
+                const animation = heart.animate([
+                    { 
+                        transform: `translate(0, 0) scale(1)`, 
+                        opacity: 1 
+                    },
+                    { 
+                        transform: `translate(${targetX * speed}px, ${targetY * speed}px) scale(1.5)`, 
+                        opacity: 0 
+                    }
+                ], {
+                    duration: 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                });
+
+                animation.onfinish = () => heart.remove();
+            }
+        }
+
+        document.body.addEventListener('click', (e) => {
+            // Activar música y texto la primera vez
+            if (!started) {
+                musica.volume = 0.8;
+                musica.play().catch(err => console.log("Audio play error:", err));
+                startTyping();
+                document.getElementById('instruction').style.display = 'none';
+                started = true;
+            }
+            
+            // Crear explosión en la posición del mouse
+            createHeartFirework(e.clientX, e.clientY);
+        });
+
+        // Explosiones automáticas aleatorias después de empezar
+        setInterval(() => {
+            if (started) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                createHeartFirework(x, y);
+            }
+        }, 1500);
+
+    </script>
+</body>
+</html>
